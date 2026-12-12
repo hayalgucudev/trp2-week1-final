@@ -1,0 +1,15 @@
+# Architecture (about one page)
+
+![diagram](architecture.png)
+
+**How Pi sends a request and what decides A vs B.** Pi builds the system prompt, tools and history (about 33K tokens on the first request) and sends it to the current model. After each completed turn (`turn_end`) the plugin computes session features, asks the engine for advice, then `decide()` in the policy applies, in order: confidence gate, step up/down, cost ceiling, the sensitive-path floor, and the no-switch rules (cache-penalty, too soon, max switches, ban after a refused switch). A is Gemini 4 Hydrogen (strong), B is Nemotron 3 Ultra (cheap). Best starts on B.
+
+**What happens on 413, 429, 503.** `after_provider_response` logs every status as a `provider_error` record. 429: logged; Pi backs off and retries (the plugin does not rotate keys; limits are per project for Gemini and per account for OpenRouter). 503 and 413: logged; Pi retries. Automatic provider fallback is NOT implemented (KNOWN_GAPS.md #3). A refused switch (HTTP 400 on the first call after a switch) is handled: revert, log `switch_refused` with `banned_for_rest_of_task: true`, resume the task once on the reverted model (`agent_before_settle`, logged `resume_after_refusal`), and ban all further switching for the rest of that task. This is a safety net: `block_step_up_after_tool_call` refuses any cross-provider step-up once a tool call exists, logging `step_up_blocked_cross_provider`, so Best stays on the cheap model for the whole task (only `route_subtask` uses strong, with a fresh context). If the floor needed strong, log `floor_unsatisfiable` with the turn number. The plugin never rewrites the request or patches thought signatures. Evidence: `docs/evidence/step4-trace.jsonl`.
+
+**Where tokens and cost are recorded.** Every assistant message writes a `call` record to `router-trace.jsonl` (cached, uncached, output tokens exactly as the provider reported, latency, reference cost, actual cost = $0). Reference cost = tokens x published price (`policy/policy.json`, checked 12 Dec 2026). Actual spend is $0 because both models are on free tiers; RESULTS.md shows both numbers side by side. The receipt at the end of a task adds an estimate of staying pinned to A, labelled ESTIMATE.
+
+**How each decision is logged for replay.** One `decision` record per turn: engine inputs (features), engine output, rule that fired, floor flag, stay and switch estimates, the model before and after, then the reported usage of the next call. The outcome is joined from Harbor's `result.json`. Replay a new policy by feeding the recorded features through `decide()`.
+
+**How keys stay out of the repo.** Keys are read from the environment (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`) and passed with `--ae`; `.gitignore` blocks `.env`, `auth.json`, `sandbox/`. Before each commit run the secret-prefix scan from RUNBOOK (it must print nothing).
+
+**How it is tested on a real coding task.** The held-out SWE-rebench ids run through Harbor in A, B and Best, with the repository's own tests as judge. A mock test (`test/mock.test.mjs`) only checks logic.

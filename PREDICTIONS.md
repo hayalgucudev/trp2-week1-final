@@ -1,0 +1,14 @@
+# Predictions
+
+Each number is my probability, from 0 to 1, that the failure in the scenario happens in my own runs of my router this week. "My runs" means tuning runs and the held-out runs of A, B and Best, with the plugin I build. It is scored against FAILURES.md with a Brier score at the final.
+
+The plugin is not built yet, so the reasons name features I plan to build and facts I observed on 8 December 2026. I will not change this file after the interim deadline.
+
+| Scenario | Probability | Reasons |
+| --- | --- | --- |
+| 1. Switch on a warm cache costs several times more | 0.35 | The plugin will have a step-down rule and two engines, so a switch on a warm session will be possible. I observed the cost myself: a warm stay read 27,389 cached tokens and a switch read 0, about four times dearer. Against that, I will price every switch before it happens and gate the step-down rule on that price, so the defect only appears if my estimator or my tuning has a bug. The held-out set is small, so even a bug may not show in every run. |
+| 2. A provider 5xx error leads to a cold-cache model change or retry | 0.60 | I observed 503 "high demand" errors on three Gemini models, several times across several hours, on 8 December 2026, including inside a live Pi run. My runs will use free or cheap models, which are the busiest. Each task makes dozens of calls, so at least one error in a day of runs is likely. Whether it turns into a costly cold switch depends on how I write retry and fallback, and I saw Pi's own retry reuse whichever model was current, so I do not go higher. |
+| 3. A mid-session switch is refused by the provider (HTTP 400, thought signature) | 0.45 | I observed it twice: in both live runs, a switch between two Gemini models after a bash tool call was refused with the same error. If my plugin switches inside a session that holds tool calls, it will happen again, and my tuning runs will exercise that path. I do not go higher because I now know the cause and plan to route at sub-task boundaries and to skip mid-session switches once tool calls are in the history. A tuning run with a bug in that guard is the likely route to the failure. If my pool mixes two providers, a cross-provider switch could fail in a way I have not tested. |
+| 4. A compaction resets the cache and the estimator misjudges it | 0.10 | Pi 1.8.0 documents that compaction fires only when the context nears the window minus 16,384 tokens. The Gemini models I use have a context of about 1 million tokens, and a SWE-rebench task takes 10 to 30 minutes, so most sessions will stay far below that. I will listen for the compaction event, which lowers the chance of a misjudgement even if one occurs. I have not yet observed a compaction myself. |
+
+Spread: 0.35, 0.60, 0.45 and 0.10 differ because the scenarios depend on different things: my own estimator for 1, the provider's load for 2, my guard against mid-session switches for 3, and session length for 4.

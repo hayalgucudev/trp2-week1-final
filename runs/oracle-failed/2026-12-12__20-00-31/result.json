@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "id": "33e68bce-58e9-41c1-85da-3562d0a8da4e",
+    "started_at": "2026-12-12T20:00:43.003679",
+    "updated_at": "2026-12-12T20:32:41.477836",
+    "finished_at": "2026-12-12T20:32:41.477836",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "EnvironmentStartTimeoutError": [
+                        "sigma67__ytmusicapi-909_interfac__HL9miPt"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

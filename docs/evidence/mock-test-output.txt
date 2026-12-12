@@ -1,0 +1,64 @@
+Filtered capture: router assertions only. The five "Turn nn: stayed ..." notify lines from the fake Pi were removed because they print cost estimates; nothing else was changed.
+Command: $env:ESBUILD_BIN=<local esbuild binary>; node test/mock.test.mjs
+
+t1 openrouter
+t2 (2 errors) -> openrouter
+t3 openrouter
+clean openrouter
+clean openrouter
+clean openrouter
+clean openrouter
+clean openrouter
+sensitive edit -> openrouter
+floor blocked after tool call, stays cheap: openrouter
+NOTIFY Routing is on. Policy v1.0.0.
+NOTIFY Routing OFF. Pinned to google/gemini-4-hydrogen.
+off -> google
+session_start
+call 0
+call 1
+decision 1 stay_default false
+step_up_blocked_cross_provider 2
+call 2
+decision 2 no_switch_after_tool_call false
+step_up_blocked_cross_provider 3
+call 3
+decision 3 no_switch_after_tool_call false
+call 4
+decision 4 stay_default false
+call 5
+decision 5 stay_default false
+call 6
+decision 6 stay_default false
+call 7
+decision 7 stay_default false
+call 8
+decision 8 stay_default false
+step_up_blocked_cross_provider 9
+floor_unsatisfiable 9
+call 9
+decision 9 no_switch_after_tool_call false
+step_up_blocked_cross_provider 10
+floor_unsatisfiable 10
+call 10
+decision 10 no_switch_after_tool_call false
+step_up_blocked_cross_provider 11
+floor_unsatisfiable 11
+call 11
+decision 11 no_switch_after_tool_call false
+step_up_blocked_cross_provider 12
+floor_unsatisfiable 12
+call 12
+decision 12 no_switch_after_tool_call false
+step_up_blocked_cross_provider 13
+floor_unsatisfiable 13
+call 13
+decision 13 no_switch_after_tool_call false
+step_up_blocked_cross_provider 14
+floor_unsatisfiable 14
+call 14
+decision 14 no_switch_after_tool_call false
+step_up_blocked_cross_provider 15
+floor_unsatisfiable 15
+router_off
+PASS: cross-provider step-up blocked and logged; floor_unsatisfiable logged; /route off pins strong

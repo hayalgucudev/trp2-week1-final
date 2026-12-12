@@ -1,0 +1,7 @@
+FROM node:22-alpine
+
+RUN apk add --no-cache git python3 py3-pip bash curl libstdc++ \
+ && npm install -g @earendil-works/pi-coding-agent@1.8.0
+
+WORKDIR /work
+CMD ["pi", "--help"]
